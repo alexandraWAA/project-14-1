@@ -1,3 +1,6 @@
-pip install -r requirements.txt
-# или
-poetry install
+pytest==7.4.0
+pytest-cov==4.1.0
+coverage==7.3.0
+flake8==6.1.0
+black==23.9.1
+mypy==1.5.0
