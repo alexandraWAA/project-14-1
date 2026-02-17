@@ -1,0 +1,36 @@
+# Coverage reports
+coverage_html_report/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Virtual environments
+venv/
+env/
+.venv/
+.python-version
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Poetry
+poetry.lock
+
+# Logs
+*.log
