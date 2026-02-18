@@ -1,89 +1,48 @@
-# """
-# Тесты для класса Product.
-# """
-#
-# import pytest
-# from src.models.product import Product
-#
-#
-# class TestProduct:
-#     """Тесты для класса Product."""
-#
-#     def test_product_initialization_success(self):
-#         """Тест успешной инициализации товара."""
-#         # Act
-#         product = Product(
-#             name="Тестовый товар",
-#             description="Описание тестового товара",
-#             price=1000.0,
-#             quantity=5
-#         )
-#
-#         # Assert
-#         assert product.name == "Тестовый товар"
-#         assert product.description == "Описание тестового товара"
-#         assert product.price == 1000.0
-#         assert product.quantity == 5
-#
-#     def test_product_initialization_negative_price(self):
-#         """Тест инициализации товара с отрицательной ценой."""
-#         # Act & Assert
-#         with pytest.raises(ValueError, match="Цена не может быть отрицательной"):
-#             Product("Товар", "Описание", -100, 5)
-#
-#     def test_product_initialization_negative_quantity(self):
-#         """Тест инициализации товара с отрицательным количеством."""
-#         # Act & Assert
-#         with pytest.raises(ValueError, match="Количество не может быть отрицательным"):
-#             Product("Товар", "Описание", 100, -5)
-#
-#     def test_product_str_method(self):
-#         """Тест строкового представления товара."""
-#         # Arrange
-#         product = Product("Ноутбук", "Игровой ноутбук", 89999.99, 3)
-#
-#         # Act
-#         result = str(product)
-#
-#         # Assert
-#         assert "Ноутбук" in result
-#         assert "89999.99 руб." in result
-#         assert "Остаток: 3 шт." in result
-#
-#     def test_product_repr_method(self):
-#         """Тест официального строкового представления товара."""
-#         # Arrange
-#         product = Product("Смартфон", "Флагман", 59999.99, 10)
-#
-#         # Act
-#         result = repr(product)
-#
-#         # Assert
-#         assert "Product(" in result
-#         assert "name='Смартфон'" in result
-#         assert "price=59999.99" in result
-#         assert "quantity=10" in result
-#
-#     @pytest.mark.parametrize("price,quantity,expected", [
-#         (1000, 10, 10000),
-#         (0, 5, 0),
-#         (999.99, 3, 2999.97),
-#     ])
-#     def test_product_price_types(self, price: float, quantity: int, expected: float):
-#         """Тест различных типов цен и количеств."""
-#         # Act
-#         product = Product("Товар", "Описание", price, quantity)
-#
-#         # Assert
-#         assert product.price == price
-#         assert product.quantity == quantity
-#
-#     def test_product_price_setter_positive():
-#         product = Product("Test", "Description", 100, 5)
-#         product.price = 150
-#         assert product.price == 150
-#
-#     def test_product_price_setter_negative():
-#         product = Product("Test", "Description", 100, 5)
-#         product.price = -50
-#         assert product.price == 100  # цена не изменилась
+import pytest
+from project.tests.conftest import sample_product, sample_product2
+
+
+class TestProduct:
+    """Тесты для класса Product."""
+
+    def test_product_creation(self, sample_product):
+        """Тест создания продукта."""
+        assert sample_product.name == "Телефон"
+        assert sample_product.description == "Смартфон"
+        assert sample_product.price == 30000
+        assert sample_product.quantity == 5
+
+    def test_product_str(self, sample_product):
+        """Тест строкового представления продукта."""
+        expected_str = "Телефон, 30000 руб. Остаток: 5 шт."
+        assert str(sample_product) == expected_str
+
+    def test_product_add(self, sample_product, sample_product2):
+        """Тест сложения продуктов."""
+        # 30000*5 + 5000*10 = 150000 + 50000 = 200000
+        expected_sum = 30000 * 5 + 5000 * 10
+        assert sample_product + sample_product2 == expected_sum
+
+    def test_product_add_different_types(self, sample_product):
+        """Тест сложения продуктов разных типов (должно вызывать ошибку)."""
+        with pytest.raises(TypeError):
+            sample_product + "строка"
+
+    def test_price_setter_positive(self, sample_product):
+        """Тест сеттера цены с положительным значением."""
+        sample_product.price = 35000
+        assert sample_product.price == 35000
+
+    def test_price_setter_negative(self, sample_product, capsys):
+        """Тест сеттера цены с отрицательным значением."""
+        sample_product.price = -1000
+        captured = capsys.readouterr()
+        assert captured.out.strip() == "Цена не должна быть нулевая или отрицательная"
+        assert sample_product.price == 30000  # Цена не должна измениться
+
+    def test_price_setter_zero(self, sample_product, capsys):
+        """Тест сеттера цены с нулевым значением."""
+        sample_product.price = 0
+        captured = capsys.readouterr()
+        assert captured.out.strip() == "Цена не должна быть нулевая или отрицательная"
+        assert sample_product.price == 30000  # Цена не должна измениться

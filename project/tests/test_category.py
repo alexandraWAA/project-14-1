@@ -1,122 +1,68 @@
-# """
-# Тесты для класса Category.
-# """
-#
-# import pytest
-# from src.models.product import Product
-# from src.models.category import Category
-#
-#
-# class TestCategory:
-#     """Тесты для класса Category."""
-#
-#     def test_category_initialization_success(self, sample_product: Product):
-#         """Тест успешной инициализации категории."""
-#         # Act
-#         category = Category(
-#             name="Тестовая категория",
-#             description="Описание тестовой категории",
-#             products=[sample_product]
-#         )
-#
-#         # Assert
-#         assert category.name == "Тестовая категория"
-#         assert category.description == "Описание тестовой категории"
-#         assert len(category.products) == 1
-#         assert category.products[0] == sample_product
-#
-#     def test_category_initialization_not_list(self):
-#         """Тест инициализации категории с некорректным типом products."""
-#         # Act & Assert
-#         with pytest.raises(TypeError, match="products должен быть списком"):
-#             Category("Категория", "Описание", "не список")
-#
-#     def test_category_str_method(self, sample_category: Category):
-#         """Тест строкового представления категории."""
-#         # Act
-#         result = str(sample_category)
-#
-#         # Assert
-#         assert "Тестовая категория" in result
-#         assert "количество продуктов: 1" in result
-#
-#     def test_category_repr_method(self, sample_category: Category):
-#         """Тест официального строкового представления категории."""
-#         # Act
-#         result = repr(sample_category)
-#
-#         # Assert
-#         assert "Category(" in result
-#         assert "name='Тестовая категория'" in result
-#         assert "product_count=1" in result
-#
-#     def test_category_count(self, reset_category_count):
-#         """Тест подсчета количества категорий."""
-#         # Arrange
-#         product = Product("Товар1", "Описание1", 100, 10)
-#
-#         # Act
-#         category1 = Category("Категория1", "Описание1", [product])
-#         category2 = Category("Категория2", "Описание2", [])
-#
-#         # Assert
-#         assert Category.category_count == 2
-#
-#     def test_product_count(self, reset_category_count):
-#         """Тест подсчета количества продуктов."""
-#         # Arrange
-#         product1 = Product("Товар1", "Описание1", 100, 10)
-#         product2 = Product("Товар2", "Описание2", 200, 20)
-#         product3 = Product("Товар3", "Описание3", 300, 30)
-#
-#         # Act
-#         category1 = Category("Категория1", "Описание1", [product1, product2])
-#         category2 = Category("Категория2", "Описание2", [product3])
-#
-#         # Assert
-#         assert Category.product_count == 3
-#
-#     def test_add_product_success(self, sample_category: Category):
-#         """Тест успешного добавления товара в категорию."""
-#         # Arrange
-#         initial_count = len(sample_category.products)
-#         initial_total = Category.product_count
-#         new_product = Product("Новый товар", "Описание", 500, 3)
-#
-#         # Act
-#         sample_category.add_product(new_product)
-#
-#         # Assert
-#         assert len(sample_category.products) == initial_count + 1
-#         assert Category.product_count == initial_total + 1
-#         assert sample_category.products[-1] == new_product
-#
-#     def test_add_product_wrong_type(self, sample_category: Category):
-#         """Тест добавления некорректного типа в категорию."""
-#         # Act & Assert
-#         with pytest.raises(TypeError, match="Можно добавить только объект Product"):
-#             sample_category.add_product("не товар")
-#
-#     def test_get_total_value(self):
-#         """Тест расчета общей стоимости товаров в категории."""
-#         # Arrange
-#         product1 = Product("Товар1", "Описание1", 1000, 2)  # 2000
-#         product2 = Product("Товар2", "Описание2", 500, 4)  # 2000
-#         category = Category("Категория", "Описание", [product1, product2])
-#
-#         # Act
-#         total_value = category.get_total_value()
-#
-#         # Assert
-#         assert total_value == 4000.0
-#
-#     def test_empty_category_total_value(self):
-#         """Тест расчета стоимости для пустой категории."""
-#         # Arrange
-#         category = Category("Пустая категория", "Описание", [])
-#
-#         # Act
-#         total_value = category.get_total_value()
-#
-#         # Assert
-#         assert total_value == 0.0
+import pytest
+from project.tests.conftest import sample_category, sample_product, sample_product2
+from project.src.models.product import Product
+
+
+class TestCategory:
+    """Тесты для класса Category."""
+
+    def test_category_creation(self, sample_category):
+        """Тест создания категории."""
+        assert sample_category.name == "Техника"
+        assert sample_category.description == "Разная техника"
+
+    def test_category_str(self, sample_category):
+        """Тест строкового представления категории."""
+        expected_str = "Техника, количество продуктов: 15 шт."  # 5 + 10 = 15
+        assert str(sample_category) == expected_str
+
+    def test_category_products_property(self, sample_category):
+        """Тест геттера products."""
+        products_str = sample_category.products
+        assert "Телефон, 30000 руб. Остаток: 5 шт." in products_str
+        assert "Наушники, 5000 руб. Остаток: 10 шт." in products_str
+
+    def test_add_product(self, sample_category):
+        """Тест добавления продукта в категорию."""
+        new_product = Product("Планшет", "Планшет для работы", 25000, 8)
+        sample_category.add_product(new_product)
+
+        # Проверяем, что продукт добавился
+        assert len(sample_category._Category__products) == 3
+        assert sample_category._Category__products[-1].name == "Планшет"
+
+        # Проверяем обновление счетчика продуктов
+        new_expected_total = 15 + 8  # 15 из фикстуры + 8 из нового продукта
+        assert str(sample_category) == f"Техника, количество продуктов: {new_expected_total} шт."
+
+    def test_category_counters(self, sample_category):
+        """Тест счетчиков категорий и продуктов."""
+        from project.src.models.category import Category
+
+        initial_category_count = Category.category_count
+        initial_product_count = Category.product_count
+
+        # Создаем новую категорию для проверки счетчиков
+        product_a = Product("A", "A", 100, 2)
+        product_b = Product("B", "B", 200, 3)
+        new_category = Category("Новая", "Описание", [product_a, product_b])
+
+        assert Category.category_count == initial_category_count + 1
+        assert Category.product_count == initial_product_count + 2
+
+
+class TestCategoryIteration:
+    """Тесты для итерации по категории (дополнительное задание)."""
+
+    def test_category_iterable(self, sample_category):
+        """Тест, что по категории можно итерироваться."""
+        products = list(sample_category)
+        assert len(products) == 2
+        assert products[0].name == "Телефон"
+        assert products[1].name == "Наушники"
+
+    def test_category_iteration_multiple_times(self, sample_category):
+        """Тест многократной итерации по категории."""
+        first_iter = [p.name for p in sample_category]
+        second_iter = [p.name for p in sample_category]
+        assert first_iter == second_iter

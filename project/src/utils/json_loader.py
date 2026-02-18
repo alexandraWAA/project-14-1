@@ -7,8 +7,8 @@ import logging
 from typing import List, Dict, Any
 from pathlib import Path
 
-from ..models.product import Product
-from ..models.category import Category
+from project.src.models import Product
+from project.src.models import Category
 
 # Настройка логирования
 logging.basicConfig(level=logging.INFO)

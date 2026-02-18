@@ -1,8 +1,4 @@
-"""
-Shop Management System.
-Система управления товарами и категориями магазина.
-"""
+from project.src.models.product import Product
+from project.src.models.category import Category
 
-__version__ = "1.0.0"
-__author__ = "Student"
-__email__ = "student@example.com"
+__all__ = ['Product', 'Category']
