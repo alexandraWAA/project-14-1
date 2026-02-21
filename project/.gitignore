@@ -1,22 +1,22 @@
-# Coverage reports
-coverage_html_report/
-.coverage
-.coverage.*
-htmlcov/
-coverage.xml
-
-# Virtual environments
-venv/
-env/
-.venv/
-.python-version
-
-# Python cache
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+*.egg-info/
+dist/
+build/
+
+# Тесты
+.coverage
+htmlcov/
 .pytest_cache/
-.mypy_cache/
 
 # IDE
 .vscode/
@@ -24,13 +24,3 @@ __pycache__/
 *.swp
 *.swo
 *~
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Poetry
-poetry.lock
-
-# Logs
-*.log
