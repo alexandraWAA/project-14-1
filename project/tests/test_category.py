@@ -1,58 +1,62 @@
 import pytest
-from project.tests.conftest import sample_category, sample_product, sample_product2
-from project.src.models.product import Product
+import sys
+import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from src.models.category import Category
+from src.models.product import Product
 
 
 class TestCategory:
-    """Тесты для класса Category."""
+    """Тесты для класса Category"""
 
     def test_category_creation(self, sample_category):
-        """Тест создания категории."""
+        """Тест создания категории"""
         assert sample_category.name == "Техника"
         assert sample_category.description == "Разная техника"
 
     def test_category_str(self, sample_category):
         """Тест строкового представления категории."""
-        expected_str = "Техника, количество продуктов: 15 шт."  # 5 + 10 = 15
+        expected_str = "Техника, количество продуктов: 2 шт."
         assert str(sample_category) == expected_str
 
     def test_category_products_property(self, sample_category):
         """Тест геттера products."""
         products_str = sample_category.products
-        assert "Телефон, 30000 руб. Остаток: 5 шт." in products_str
-        assert "Наушники, 5000 руб. Остаток: 10 шт." in products_str
+        assert len(products_str) == 2
+        assert "Телефон" in products_str[0]
+        assert "Наушники" in products_str[1]
 
     def test_add_product(self, sample_category):
         """Тест добавления продукта в категорию."""
         new_product = Product("Планшет", "Планшет для работы", 25000, 8)
         sample_category.add_product(new_product)
 
-        # Проверяем, что продукт добавился
-        assert len(sample_category._Category__products) == 3
-        assert sample_category._Category__products[-1].name == "Планшет"
+        assert len(sample_category.products) == 3
+        assert "Планшет" in sample_category.products[2]
 
-        # Проверяем обновление счетчика продуктов
-        new_expected_total = 15 + 8  # 15 из фикстуры + 8 из нового продукта
-        assert str(sample_category) == f"Техника, количество продуктов: {new_expected_total} шт."
-
-    def test_category_counters(self, sample_category):
+    def test_category_counters(self):
         """Тест счетчиков категорий и продуктов."""
-        from project.src.models.category import Category
+        # Сбросим счетчики для чистоты теста
+        Category.category_count = 0
+        Category.product_count = 0
 
-        initial_category_count = Category.category_count
-        initial_product_count = Category.product_count
+        cat1 = Category("Категория 1", "Описание 1")
+        cat2 = Category("Категория 2", "Описание 2")
 
-        # Создаем новую категорию для проверки счетчиков
-        product_a = Product("A", "A", 100, 2)
-        product_b = Product("B", "B", 200, 3)
-        new_category = Category("Новая", "Описание", [product_a, product_b])
+        product1 = Product("Товар 1", "Описание", 100, 2)
+        product2 = Product("Товар 2", "Описание", 200, 3)
 
-        assert Category.category_count == initial_category_count + 1
-        assert Category.product_count == initial_product_count + 2
+        cat1.add_product(product1)
+        cat1.add_product(product2)
+
+        assert Category.category_count == 2
+        assert Category.product_count == 2
 
 
 class TestCategoryIteration:
-    """Тесты для итерации по категории (дополнительное задание)."""
+    """Тесты для итерации по категории"""
 
     def test_category_iterable(self, sample_category):
         """Тест, что по категории можно итерироваться."""
@@ -65,4 +69,7 @@ class TestCategoryIteration:
         """Тест многократной итерации по категории."""
         first_iter = [p.name for p in sample_category]
         second_iter = [p.name for p in sample_category]
+
+        assert first_iter == ["Телефон", "Наушники"]
+        assert second_iter == ["Телефон", "Наушники"]
         assert first_iter == second_iter

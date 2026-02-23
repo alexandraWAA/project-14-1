@@ -1,72 +1,81 @@
-from project.src.models.product import Product
+from typing import List, Iterator
+from .product import Product
 
 
 class Category:
     """
-    Класс для описания категории товаров.
+    Класс для представления категории продуктов.
     """
-    category_count = 0  # Счетчик категорий
-    product_count = 0   # Счетчик продуктов
 
-    def __init__(self, name: str, description: str, products=None):
+    category_count = 0
+    product_count = 0
+
+    def __init__(self, name: str, description: str, products: List[Product] = None):
+        """
+        Инициализация категории.
+
+        Args:
+            name: Название категории
+            description: Описание категории
+            products: Список продуктов в категории
+        """
         self.name = name
         self.description = description
-        self.__products = products if products else []  # Приватный список продуктов
+        self.__products = []
+
+        if products:
+            for product in products:
+                self.add_product(product)
 
         Category.category_count += 1
-        Category.product_count += len(self.__products)
 
-    def add_product(self, product: Product):
-        """Метод для добавления продукта в категорию."""
+    def add_product(self, product: Product) -> None:
+        """
+        Добавление продукта в категорию.
+
+        Args:
+            product: Продукт для добавления
+        """
+        if not isinstance(product, Product):
+            raise TypeError("Можно добавлять только продукты")
+
         self.__products.append(product)
         Category.product_count += 1
 
     @property
-    def products(self):
-        """Геттер для списка продуктов."""
-        # Возвращаем строковое представление каждого продукта
-        products_str = ""
-        for product in self.__products:
-            products_str += str(product) + "\n"
-        return products_str
-
-    def __str__(self):
+    def products(self) -> List[str]:
         """
-        Строковое представление категории.
-        Формат: Название категории, количество продуктов: X шт.
-        Количество продуктов считается из общего числа всех продуктов на складе.
+        Геттер для списка продуктов в строковом представлении.
+
+        Returns:
+            Список строковых представлений продуктов
         """
-        total_quantity = sum(product.quantity for product in self.__products)
-        return f"{self.name}, количество продуктов: {total_quantity} шт."
+        return [str(product) for product in self.__products]
 
-    def __len__(self):
-        """Возвращает количество продуктов в категории."""
-        return len(self.__products)
-
-    def __iter__(self):
+    def get_products_info(self) -> List[dict]:
         """
-        Возвращает итератор для перебора товаров категории.
-        (Дополнительное задание)
+        Получение детальной информации о продуктах.
+
+        Returns:
+            Список словарей с информацией о продуктах
         """
-        return CategoryIterator(self.__products)
+        return [
+            {
+                'name': product.name,
+                'description': product.description,
+                'price': product.price,
+                'quantity': product.quantity
+            }
+            for product in self.__products
+        ]
 
+    def __str__(self) -> str:
+        """Строковое представление категории"""
+        total_products = len(self.__products)
+        return f"{self.name}, количество продуктов: {total_products} шт."
 
-class CategoryIterator:
-    """
-    Вспомогательный класс для итерации по товарам категории.
-    (Дополнительное задание)
-    """
-    def __init__(self, products):
-        self._products = products
-        self._index = 0
-
-    def __iter__(self):
-        return self
-
-    def __next__(self):
-        if self._index < len(self._products):
-            product = self._products[self._index]
-            self._index += 1
-            return product
-        else:
-            raise StopIteration
+    def __iter__(self) -> Iterator[Product]:
+        """
+        Итератор для перебора продуктов в категории.
+        """
+        return iter(self.__products)
